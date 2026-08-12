@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base{
+ :root{--background:222 47% 98%;--foreground:222 47% 11%;--card:0 0% 100%;--card-foreground:222 47% 11%;--popover:0 0% 100%;--popover-foreground:222 47% 11%;--primary:217 91% 55%;--primary-foreground:0 0% 100%;--secondary:214 32% 91%;--secondary-foreground:222 47% 11%;--muted:214 32% 94%;--muted-foreground:215 16% 45%;--accent:214 32% 92%;--accent-foreground:222 47% 11%;--destructive:0 72% 51%;--destructive-foreground:0 0% 100%;--border:214 24% 85%;--input:214 24% 85%;--ring:217 91% 55%;--radius:.65rem}
+ .dark{--background:222 47% 8%;--foreground:210 40% 96%;--card:222 35% 11%;--card-foreground:210 40% 96%;--popover:222 35% 11%;--popover-foreground:210 40% 96%;--primary:217 91% 60%;--primary-foreground:0 0% 100%;--secondary:217 25% 18%;--secondary-foreground:210 40% 96%;--muted:217 25% 15%;--muted-foreground:215 20% 65%;--accent:217 25% 18%;--accent-foreground:210 40% 96%;--destructive:0 72% 55%;--destructive-foreground:0 0% 100%;--border:217 25% 20%;--input:217 25% 20%;--ring:217 91% 60%}
+ *{border-color:hsl(var(--border))} body{background:hsl(var(--background));color:hsl(var(--foreground));min-height:100vh} button,input,textarea,select{font:inherit}
+}

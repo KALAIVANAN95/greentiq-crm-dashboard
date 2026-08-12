@@ -1,0 +1,25 @@
+"use client";
+import { useMemo,useState } from "react";
+import { closestCenter,DndContext,DragEndEvent,PointerSensor,useSensor,useSensors } from "@dnd-kit/core";
+import { arrayMove,SortableContext,useSortable,verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { ArrowDown,ArrowUp,Eye,GripVertical,Pencil,Trash2 } from "lucide-react";
+import { Customer } from "@/types/customer";
+import { Badge } from "@/components/ui/badge";import { Button } from "@/components/ui/button";import { Checkbox } from "@/components/ui/checkbox";
+function SortableRow({customer,selected,onToggle,onView,onEdit,onDelete}:{customer:Customer;selected:boolean;onToggle:(id:string)=>void;onView:(c:Customer)=>void;onEdit:(c:Customer)=>void;onDelete:(c:Customer)=>void}){const {attributes,listeners,setNodeRef,transform,transition,isDragging}=useSortable({id:customer.id});return <tr ref={setNodeRef} style={{transform:CSS.Transform.toString(transform),transition}} className={`border-b hover:bg-accent/30 ${isDragging?"opacity-60 bg-accent":""}`}>
+ <td className="px-3 py-3"><Checkbox checked={selected} onChange={()=>onToggle(customer.id)} aria-label={`Select ${customer.name}`}/></td><td className="w-8 px-1"><button className="cursor-grab p-1 text-muted-foreground" {...attributes} {...listeners} aria-label={`Reorder ${customer.name}`}><GripVertical className="h-4 w-4"/></button></td>
+ <td className="px-4 py-3 font-medium">{customer.name}</td><td className="px-4 py-3 text-muted-foreground">{customer.email}</td><td className="px-4 py-3 text-muted-foreground">{customer.phone}</td><td className="px-4 py-3">{customer.company}</td><td className="px-4 py-3"><Badge variant={customer.status==="Active"?"default":"destructive"}>{customer.status}</Badge></td><td className="px-4 py-3 text-muted-foreground">{new Date(customer.lastContactDate).toLocaleDateString()}</td>
+ <td className="px-3 py-3"><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" onClick={()=>onView(customer)} aria-label="View customer"><Eye className="h-4 w-4"/></Button><Button variant="ghost" size="icon" onClick={()=>onEdit(customer)} aria-label="Edit customer"><Pencil className="h-4 w-4"/></Button><Button variant="ghost" size="icon" onClick={()=>onDelete(customer)} aria-label="Delete customer"><Trash2 className="h-4 w-4 text-red-400"/></Button></div></td>
+ </tr>}
+export function CustomerTable({customers,selectedIds,onSelectionChange,onReorder,onView,onEdit,onDelete}:{customers:Customer[];selectedIds:Set<string>;onSelectionChange:(ids:Set<string>)=>void;onReorder:(items:Customer[])=>void;onView:(c:Customer)=>void;onEdit:(c:Customer)=>void;onDelete:(c:Customer)=>void}){
+ const [sort,setSort]=useState<{key:"name"|"email"|"lastContactDate";dir:"asc"|"desc"}>({key:"name",dir:"asc"});
+ const sorted=useMemo(()=>[...customers].sort((a,b)=>{const av=a[sort.key],bv=b[sort.key];return String(av).localeCompare(String(bv))*(sort.dir==="asc"?1:-1)}),[customers,sort]);
+ const sensors=useSensors(useSensor(PointerSensor,{activationConstraint:{distance:5}}));
+ const allSelected=sorted.length>0&&sorted.every(c=>selectedIds.has(c.id));
+ const toggle=(id:string)=>{const next=new Set(selectedIds);next.has(id)?next.delete(id):next.add(id);onSelectionChange(next)};
+ const toggleAll=()=>{const next=new Set(selectedIds);if(allSelected)sorted.forEach(c=>next.delete(c.id));else sorted.forEach(c=>next.add(c.id));onSelectionChange(next)};
+ const sortBy=(key:"name"|"email"|"lastContactDate")=>setSort(s=>s.key===key?{key,dir:s.dir==="asc"?"desc":"asc"}:{key,dir:"asc"});
+ const icon=(key:"name"|"email"|"lastContactDate")=>sort.key===key?(sort.dir==="asc"?<ArrowUp className="h-3 w-3"/>:<ArrowDown className="h-3 w-3"/>):null;
+ const dragEnd=(event:DragEndEvent)=>{const {active,over}=event;if(!over||active.id===over.id)return;const from=sorted.findIndex(x=>x.id===active.id);const to=sorted.findIndex(x=>x.id===over.id);onReorder(arrayMove(sorted,from,to));};
+ return <div className="overflow-x-auto"><DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={dragEnd}><table className="w-full min-w-[1180px] text-sm"><thead><tr className="border-b bg-muted/30 text-left text-xs uppercase tracking-wide text-muted-foreground"><th className="px-3 py-3"><Checkbox checked={allSelected} onChange={toggleAll} aria-label="Select all customers"/></th><th className="w-8 px-1"/>{(["name","email","lastContactDate"] as const).map(k=><th key={k} className="cursor-pointer px-4 py-3" onClick={()=>sortBy(k)}><span className="inline-flex items-center gap-1">{k==="lastContactDate"?"Last Contact":k[0].toUpperCase()+k.slice(1)}{icon(k)}</span></th>)}<th className="px-4 py-3">Phone</th><th className="px-4 py-3">Company</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Actions</th></tr></thead><tbody><SortableContext items={sorted.map(c=>c.id)} strategy={verticalListSortingStrategy}>{sorted.map(c=><SortableRow key={c.id} customer={c} selected={selectedIds.has(c.id)} onToggle={toggle} onView={onView} onEdit={onEdit} onDelete={onDelete}/>)}</SortableContext></tbody></table></DndContext></div>;
+}

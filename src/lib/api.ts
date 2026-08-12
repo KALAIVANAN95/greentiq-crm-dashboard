@@ -1,0 +1,3 @@
+import { Customer, CustomerInput } from "@/types/customer";
+async function request<T>(url:string,options?:RequestInit):Promise<T>{const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options?.headers||{})}});if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.message||"Request failed");}return response.json();}
+export const customerApi={getAll:()=>request<Customer[]>("/api/customers"),create:(data:CustomerInput)=>request<Customer>("/api/customers",{method:"POST",body:JSON.stringify(data)}),update:(id:string,data:CustomerInput)=>request<Customer>(`/api/customers/${id}`,{method:"PUT",body:JSON.stringify(data)}),remove:(id:string)=>request<Customer>(`/api/customers/${id}`,{method:"DELETE"})};
